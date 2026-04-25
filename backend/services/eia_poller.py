@@ -1,3 +1,4 @@
+from __future__ import annotations
 import httpx
 import os
 from datetime import datetime, timezone

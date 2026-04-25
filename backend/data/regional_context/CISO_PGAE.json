@@ -1,0 +1,59 @@
+{
+  "ba_zone": "CISO_PGAE",
+  "region_name": "Silicon Valley / CAISO PG&E Zone",
+  "generation_mix": {
+    "solar": 28,
+    "wind": 14,
+    "nuclear": 9,
+    "gas": 34,
+    "coal": 0,
+    "hydro": 15
+  },
+  "key_legislation": [
+    {
+      "name": "SB 100 Clean Energy Act",
+      "status": "active",
+      "relevance": "Mandates 100% clean electricity by 2045; data center load growth is the primary threat to this timeline in PG&E territory"
+    },
+    {
+      "name": "AB 205 Grid Reliability",
+      "status": "active",
+      "relevance": "Authorized emergency measures including demand response mandates and generation retention; provides legal basis for curtailment orders during voltage events"
+    },
+    {
+      "name": "Title 24 DC Efficiency Standards",
+      "status": "active",
+      "relevance": "Requires PUE (Power Usage Effectiveness) below 1.4 for new data centers; limits absolute load growth but does not constrain existing facilities"
+    },
+    {
+      "name": "AB 1228 Large Load Demand Response",
+      "status": "pending",
+      "relevance": "Would mandate demand response participation for loads above 5 MW including data centers; passage would give CAISO direct curtailment authority over the Silicon Valley cluster"
+    }
+  ],
+  "infrastructure_notes": "The CAISO PG&E zone has the most complex generation portfolio in the US, combining large hydro (variable by water year), significant solar and wind, the Diablo Canyon nuclear plant (2,256 MW), and gas peakers. The Santa Clara-San Jose 230kV corridor serves the highest-density data center cluster in the world. Voltage stability is sensitive due to the combination of high reactive power demand from large AC loads and limited local reactive compensation. CAISO imports significant power from desert Southwest during duck curve hours; this import path is constrained by Path 15 and Path 26 transfer limits.",
+  "dc_clusters": [
+    {
+      "name": "Silicon Valley Cluster",
+      "operator": "Google/Apple/Meta/Microsoft",
+      "capacity_mw": 900
+    },
+    {
+      "name": "Santa Clara Campus",
+      "operator": "Multiple",
+      "capacity_mw": 500
+    },
+    {
+      "name": "San Jose Data Center Row",
+      "operator": "Equinix/Digital Realty",
+      "capacity_mw": 600
+    }
+  ],
+  "policy_levers": [
+    "Invoke AB 205 emergency demand response authority to issue curtailment notices to data centers above 10 MW",
+    "Request CAISO emergency import increase via Path 15 from desert Southwest solar and storage",
+    "Activate Diablo Canyon maximal output under existing AB 205 generation retention authority",
+    "Deploy CAISO Reliability Demand Response Resource (RDRR) contracts for immediate load relief",
+    "Fast-track AB 1228 emergency authorization to establish mandatory DR participation for Silicon Valley cluster"
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "ba_zone": "DOMI",
+  "region_name": "Northern Virginia / PJM Dominion",
+  "generation_mix": {
+    "solar": 4,
+    "wind": 2,
+    "nuclear": 31,
+    "gas": 47,
+    "coal": 12,
+    "hydro": 4
+  },
+  "key_legislation": [
+    {
+      "name": "Virginia Clean Economy Act",
+      "status": "active",
+      "relevance": "Mandates 100% carbon-free electricity by 2045; data center growth threatens compliance timeline by driving peak gas dispatch"
+    },
+    {
+      "name": "HB 1526 Data Center Disclosure",
+      "status": "active",
+      "relevance": "Requires large data centers to report hourly load forecasts to the utility; directly enables grid stress anticipation"
+    },
+    {
+      "name": "SB 1416 Grid Modernization",
+      "status": "pending",
+      "relevance": "Proposes transmission upgrade funding and demand response mandates; would expand curtailment options for Loudoun corridor"
+    }
+  ],
+  "infrastructure_notes": "The Loudoun County corridor is the world's densest concentration of data center capacity, representing over 70% of global internet traffic routing. The Loudoun-Manassas 500kV line is the primary transmission artery for this load. PJM has flagged a 3,200 MW interconnection queue backlog for new generation in DOMI. Significant new nuclear capacity is not expected before 2032.",
+  "dc_clusters": [
+    {
+      "name": "Loudoun County Corridor",
+      "operator": "AWS/Microsoft/Google/Meta",
+      "capacity_mw": 4200
+    },
+    {
+      "name": "Prince William County",
+      "operator": "AWS",
+      "capacity_mw": 800
+    },
+    {
+      "name": "Manassas Tech Park",
+      "operator": "Multiple",
+      "capacity_mw": 400
+    }
+  ],
+  "policy_levers": [
+    "Invoke existing demand response contracts with hyperscalers under PJM DR portfolio",
+    "Activate HB 1526 load forecast reporting to enable day-ahead curtailment scheduling",
+    "Request emergency PJM interregional transfer capacity from neighboring BAs",
+    "Issue voluntary conservation appeal under Virginia Emergency Energy Conservation Act",
+    "Accelerate SB 1416 grid modernization fast-track authorization for transmission upgrades"
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "ba_zone": "APS",
+  "region_name": "Greater Phoenix / Arizona Public Service",
+  "generation_mix": {
+    "solar": 22,
+    "wind": 8,
+    "nuclear": 28,
+    "gas": 38,
+    "coal": 2,
+    "hydro": 2
+  },
+  "key_legislation": [
+    {
+      "name": "Arizona Renewable Energy Standard",
+      "status": "active",
+      "relevance": "Requires 15% renewables by 2025; APS relies on solar to meet this, making evening solar dropoff a direct compliance and reliability pressure point"
+    },
+    {
+      "name": "SB 1175 Data Center Tax Incentive",
+      "status": "active",
+      "relevance": "Provides tax breaks to attract data centers to Arizona; directly contributed to the Elliot Road corridor buildout that now drives evening peak demand"
+    },
+    {
+      "name": "HB 2745 Grid Resilience Act",
+      "status": "pending",
+      "relevance": "Would fund battery storage deployment and demand response infrastructure; passage would provide APS with dispatchable alternatives to gas peakers during duck curve events"
+    }
+  ],
+  "infrastructure_notes": "APS faces the most pronounced duck curve of any US utility due to its high solar penetration and rapidly growing data center cooling load. The Palo Verde-Phoenix 345kV corridor is the critical transmission spine. The Palo Verde Nuclear Generating Station (3,937 MW, 28% of mix) provides essential baseload but cannot ramp. Gas peaker plants cover the solar dropoff but are expensive and carbon-intensive. Battery storage deployment is limited to approximately 800 MW as of 2024.",
+  "dc_clusters": [
+    {
+      "name": "Elliot Road Technology Corridor",
+      "operator": "Meta/Apple/Google/PayPal",
+      "capacity_mw": 1800
+    },
+    {
+      "name": "Mesa Campus",
+      "operator": "Meta",
+      "capacity_mw": 600
+    },
+    {
+      "name": "Chandler Tech Park",
+      "operator": "Intel/Amazon",
+      "capacity_mw": 450
+    }
+  ],
+  "policy_levers": [
+    "Activate voluntary DC cooling load shift — pre-cool buildings before 17:00 to reduce 00:00-06:00 UTC demand",
+    "Dispatch available battery storage reserves to bridge solar-to-gas transition window",
+    "Invoke SB 1175 compliance review to condition future tax incentives on demand response participation",
+    "Request WECC emergency assistance transfer from LADWP or NV Energy during peak ramp hours",
+    "Accelerate HB 2745 to fast-track procurement of 500 MW additional battery storage"
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "ba_zone": "ERCOT_NORTH",
+  "region_name": "Dallas-Fort Worth / ERCOT North Zone",
+  "generation_mix": {
+    "solar": 8,
+    "wind": 38,
+    "nuclear": 11,
+    "gas": 40,
+    "coal": 3,
+    "hydro": 0
+  },
+  "key_legislation": [
+    {
+      "name": "SB 2012 Grid Reliability Act",
+      "status": "active",
+      "relevance": "Established weatherization mandates and emergency reserve requirements after Winter Storm Uri; requires dispatchable backup for wind-dependent zones"
+    },
+    {
+      "name": "HB 1500 Dispatchable Generation",
+      "status": "active",
+      "relevance": "Provides performance credits for gas and nuclear capacity that can ramp within 10 minutes; directly relevant to wind generation drop events in ERCOT North"
+    },
+    {
+      "name": "SB 6 Energy Security",
+      "status": "pending",
+      "relevance": "Would require large loads including data centers above 100 MW to participate in ERCOT emergency demand response; passage would create new curtailment authority"
+    }
+  ],
+  "infrastructure_notes": "ERCOT operates as an isolated grid (no interstate transmission) making emergency imports from neighboring BAs impossible — all relief must come from within Texas. The DFW North Interconnect is the primary transmission tie between ERCOT North and Central zones. Wind generation in ERCOT North is highly variable and can drop 2,000 MW in under 30 minutes during frontal passages. The AT&T and hyperscaler colocation facilities in the DFW corridor operate 24/7 at near-constant load. ERCOT's Operating Reserve Demand Curve (ORDC) pricing can spike to $9,000/MWh during scarcity events.",
+  "dc_clusters": [
+    {
+      "name": "DFW Metroplex Corridor",
+      "operator": "AT&T/Fujitsu/CyrusOne/QTS",
+      "capacity_mw": 1200
+    },
+    {
+      "name": "Allen Campus",
+      "operator": "Multiple",
+      "capacity_mw": 400
+    },
+    {
+      "name": "Fort Worth Tech Park",
+      "operator": "Amazon/Microsoft",
+      "capacity_mw": 600
+    }
+  ],
+  "policy_levers": [
+    "Activate ERCOT emergency demand response programs under existing HB 1500 performance credit framework",
+    "Issue Load Serving Entity (LSE) emergency curtailment notice to DFW corridor data centers",
+    "Deploy available ERCOT ancillary service reserves (ECRS and NSRS) to prevent frequency collapse",
+    "Invoke SB 2012 emergency reserve drawdown authority during sustained wind generation drop",
+    "Advance SB 6 mandatory DR participation to unlock 2,200 MW of curtailable data center load"
+  ]
+}
