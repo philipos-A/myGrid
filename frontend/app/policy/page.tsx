@@ -2,18 +2,24 @@
 
 import { useEffect, useState, useCallback } from "react"
 import Link from "next/link"
+import { toast } from "sonner"
 import { useRegion } from "@/hooks/useRegion"
-import { fetchPolicyBrief, fetchAlerts, logPolicyIntent } from "@/lib/api"
+import { fetchPolicyBrief, fetchAlerts, logPolicyIntent, generateBill } from "@/lib/api"
 import { LiveIndicator } from "@/components/shared/LiveIndicator"
 import { PolicyBriefHero } from "@/components/policy/PolicyBriefHero"
 import { PolicyOptions } from "@/components/policy/PolicyOptions"
 import { RegionSidebar } from "@/components/policy/RegionSidebar"
 import { RegionSelector } from "@/components/policy/RegionSelector"
+import { BillModal } from "@/components/policy/BillModal"
 
 export default function PolicyDashboard() {
   const { activeZone, setActiveZone } = useRegion()
   const [connected, setConnected] = useState(false)
-  const [policyBrief, setPolicyBrief] = useState<any>(null)
+  const [policyBrief, setPolicyBrief] = useState<any>(undefined)
+  const [loggedIntent, setLoggedIntent] = useState<any>(null)
+  const [isDraftingBill, setIsDraftingBill] = useState(false)
+  const [billData, setBillData] = useState<{ bill_text: string; ba_zone: string } | null>(null)
+  const [billModalOpen, setBillModalOpen] = useState(false)
   const [utilization, setUtilization] = useState(0)
   const [dcContributionMw, setDcContributionMw] = useState(0)
 
@@ -39,20 +45,37 @@ export default function PolicyDashboard() {
     } catch {}
   }, [activeZone])
 
-  // Handle logging policy intent
+  // Handle logging policy intent + generating draft bill
   const handleLogIntent = async (option: any) => {
-    if (!policyBrief) return
-    
+    if (!policyBrief || isDraftingBill) return
+
+    setLoggedIntent(option)
+    toast.success(`Intent logged: ${option.option}`)
+    logPolicyIntent({
+      event_id: policyBrief.event_id,
+      ba_zone: activeZone,
+      action_taken: option.option,
+      notes: option.mechanism
+    }).catch(() => {})
+
+    setIsDraftingBill(true)
     try {
-      await logPolicyIntent({
+      const result = await generateBill({
         event_id: policyBrief.event_id,
         ba_zone: activeZone,
-        action_taken: option.option,
-        notes: option.mechanism
+        policy_option: option,
+        policy_brief: {
+          headline: policyBrief.headline,
+          what_is_happening: policyBrief.what_is_happening,
+          why_it_matters: policyBrief.why_it_matters,
+        },
       })
-      alert('Policy intent logged successfully')
+      setBillData(result)
+      setBillModalOpen(true)
     } catch {
-      alert('Failed to log policy intent')
+      toast.error('Failed to generate draft bill')
+    } finally {
+      setIsDraftingBill(false)
     }
   }
 
@@ -72,12 +95,23 @@ export default function PolicyDashboard() {
 
   // Reset when zone changes
   useEffect(() => {
-    setPolicyBrief(null)
+    setPolicyBrief(undefined)
+    setLoggedIntent(null)
+    setIsDraftingBill(false)
+    setBillData(null)
+    setBillModalOpen(false)
     setUtilization(0)
   }, [activeZone])
 
   return (
     <div className="min-h-screen bg-zinc-300 grid-backdrop">
+      {billModalOpen && billData && (
+        <BillModal
+          billText={billData.bill_text}
+          baZone={billData.ba_zone}
+          onClose={() => setBillModalOpen(false)}
+        />
+      )}
       {/* Top Bar */}
       <header className="border-b border-emerald-800/30 bg-zinc-200/80 backdrop-blur-sm sticky top-0 z-10">
         <div className="max-w-[1800px] mx-auto px-6 py-4 flex items-center justify-between flex-wrap gap-4">
@@ -116,11 +150,15 @@ export default function PolicyDashboard() {
                 <h2 className="font-mono text-xs uppercase tracking-wider text-emerald-800/60 mb-4">
                   Policy Options
                 </h2>
-                <PolicyOptions 
+                <PolicyOptions
                   options={policyBrief.policy_options}
                   eventId={policyBrief.event_id}
                   baZone={activeZone}
                   onLogIntent={handleLogIntent}
+                  loggedIntent={loggedIntent}
+                  isDraftingBill={isDraftingBill}
+                  billReady={!!billData}
+                  onViewBill={() => setBillModalOpen(true)}
                 />
               </div>
             )}

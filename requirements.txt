@@ -1,0 +1,4 @@
+# Root-level requirements file — installs the backend Python dependencies.
+# Run: pip install -r requirements.txt  (from the project root)
+# Or:  pip install -r backend/requirements.txt  (equivalent)
+-r backend/requirements.txt

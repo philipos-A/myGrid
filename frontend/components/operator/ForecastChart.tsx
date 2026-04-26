@@ -17,17 +17,29 @@ interface ForecastChartProps {
 }
 
 export function ForecastChart({ data }: ForecastChartProps) {
-  const chartData = data?.hourly_curve ?? []
-  
+  if (!data) {
+    return (
+      <div className="bg-zinc-200/80 border border-emerald-800/30 p-6">
+        <h3 className="font-mono text-xs uppercase tracking-wider text-emerald-800/60 mb-4">
+          24-Hour Forecast
+        </h3>
+        <div className="h-64 flex flex-col items-center justify-center gap-2">
+          <div className="w-4 h-4 border-2 border-emerald-700 border-t-transparent rounded-full animate-spin" />
+          <p className="font-mono text-xs text-emerald-800/50 uppercase tracking-wider">Generating forecast...</p>
+        </div>
+      </div>
+    )
+  }
+
+  const chartData = data.hourly_curve ?? []
+
   return (
     <div className="bg-zinc-200/80 border border-emerald-800/30 p-6">
       <div className="flex items-center justify-between mb-4">
         <h3 className="font-mono text-xs uppercase tracking-wider text-emerald-800/60">
           24-Hour Forecast
         </h3>
-        {data && (
-          <SeverityIndicator severity={data.risk_level} size="sm" />
-        )}
+        <SeverityIndicator severity={data.risk_level} size="sm" />
       </div>
 
       {/* Peak Info */}
@@ -35,13 +47,19 @@ export function ForecastChart({ data }: ForecastChartProps) {
         <div>
           <span className="font-mono text-xs text-emerald-800/60">PEAK LOAD</span>
           <div className="font-mono text-2xl font-bold text-emerald-900">
-            {(data?.peak_load_mw ?? 0).toLocaleString()} MW
+            {data.peak_load_mw.toLocaleString()} MW
           </div>
         </div>
         <div>
           <span className="font-mono text-xs text-emerald-800/60">PEAK HOUR</span>
           <div className="font-mono text-xl font-bold text-emerald-900">
-            {data?.peak_hour_utc ?? '--'}:00 UTC
+            {data.peak_hour_utc}:00 UTC
+          </div>
+        </div>
+        <div>
+          <span className="font-mono text-xs text-emerald-800/60">CONFIDENCE</span>
+          <div className="font-mono text-xl font-bold text-emerald-900">
+            {(data.confidence * 100).toFixed(0)}%
           </div>
         </div>
       </div>

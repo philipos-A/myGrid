@@ -34,21 +34,23 @@ async def lifespan(app: FastAPI):
             )
         )
     else:
-        async def live_polling_loop():
-            from services.eia_poller import fetch_all_zones
+        # Live mode — toggle with GRID_MODE=live in .env
+        # Polls EIA (hourly), ERCOT (5-min), and CAISO (sub-hourly) on a 60-second
+        # unified loop. Stress injection is preserved for demo pipeline activation.
+        from services.eia_poller import run_live_polling
 
-            while True:
-                try:
-                    readings = await fetch_all_zones()
-                    for reading in readings:
-                        await orchestrator.process_reading(reading)
-                except Exception as e:
-                    print(f"live_polling_loop error: {e}")
-                await asyncio.sleep(60)
-
-        tasks.append(asyncio.create_task(live_polling_loop()))
+        tasks.append(
+            asyncio.create_task(
+                run_live_polling(orchestrator.process_reading, poll_interval_seconds=60)
+            )
+        )
 
     async def forecast_loop():
+        for zone in ZONES:
+            try:
+                await orchestrator.run_forecast(zone)
+            except Exception as e:
+                print(f"forecast_loop initial error for {zone}: {e}")
         while True:
             await asyncio.sleep(3600)
             for zone in ZONES:

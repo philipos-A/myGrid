@@ -12,11 +12,18 @@ interface TelemetryData {
   last_updated: string
 }
 
-interface TelemetryPanelProps {
-  data: TelemetryData | null
+interface PendingAction {
+  action_type: string
+  target: string
+  reduction_mw: number
 }
 
-export function TelemetryPanel({ data }: TelemetryPanelProps) {
+interface TelemetryPanelProps {
+  data: TelemetryData | null
+  pendingAction?: PendingAction | null
+}
+
+export function TelemetryPanel({ data, pendingAction }: TelemetryPanelProps) {
   const utilization = data?.utilization_pct ?? 0
   
   const getProgressColor = () => {
@@ -32,7 +39,16 @@ export function TelemetryPanel({ data }: TelemetryPanelProps) {
   }
 
   return (
-    <div className="bg-zinc-200/80 border border-emerald-800/30 p-6">
+    <div className="bg-zinc-200/80 border border-emerald-800/30 overflow-hidden">
+      {pendingAction && (
+        <div className="bg-emerald-800 text-zinc-100 px-6 py-2 flex items-center gap-3">
+          <div className="w-2 h-2 bg-emerald-400 rounded-full animate-pulse flex-shrink-0" />
+          <span className="font-mono text-xs uppercase tracking-wider">
+            Implementing: {pendingAction.action_type.replace(/_/g, ' ')} — {pendingAction.reduction_mw}MW reduction in progress
+          </span>
+        </div>
+      )}
+      <div className="p-6">
       <h3 className="font-mono text-xs uppercase tracking-wider text-emerald-800/60 mb-4">
         Grid Telemetry
       </h3>
@@ -110,6 +126,7 @@ export function TelemetryPanel({ data }: TelemetryPanelProps) {
         <span className="font-mono text-xs text-emerald-800/50">
           Last updated: {data?.last_updated ? new Date(data.last_updated).toLocaleTimeString() : '--:--:--'}
         </span>
+      </div>
       </div>
     </div>
   )

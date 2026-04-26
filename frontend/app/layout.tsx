@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Space_Mono, Inter } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
+import { Toaster } from 'sonner'
 import './globals.css'
 
 const spaceMono = Space_Mono({ 
@@ -46,6 +47,7 @@ export default function RootLayout({
     <html lang="en" className={`${spaceMono.variable} ${inter.variable} bg-zinc-300`}>
       <body className="font-sans antialiased">
         {children}
+        <Toaster position="bottom-right" />
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>

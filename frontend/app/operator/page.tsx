@@ -21,6 +21,7 @@ export default function OperatorDashboard() {
   const [recommendations, setRecommendations] = useState<any>(null)
   const [selectedAlert, setSelectedAlert] = useState<any>(null)
   const [actions, setActions] = useState<any[]>([])
+  const [pendingAction, setPendingAction] = useState<any>(null)
 
   // Fetch telemetry data
   const fetchTelemetry = useCallback(async () => {
@@ -59,25 +60,40 @@ export default function OperatorDashboard() {
   }
 
   // Handle approve action
-  const handleApprove = async (option: any, eventId: string) => {
-    try {
-      await logOperatorDecision({
-        event_id: eventId,
-        ba_zone: activeZone,
-        action_taken: option.action_type,
-        notes: `Approved ${option.target} for ${option.reduction_mw}MW reduction`
+  const handleApprove = (option: any, eventId: string) => {
+    setActions(prev => [{
+      timestamp: new Date().toISOString(),
+      action_type: option.action_type,
+      target: option.target,
+      zone: activeZone
+    }, ...prev])
+    setRecommendations(null)
+    setSelectedAlert(null)
+
+    // Simulate the reduction effect on live telemetry
+    if (option.reduction_mw) {
+      setTelemetry((prev: any) => {
+        if (!prev) return prev
+        const newLoad = Math.max(0, prev.current_load_mw - option.reduction_mw)
+        const newUtil = prev.capacity_mw > 0 ? (newLoad / prev.capacity_mw) * 100 : 0
+        return {
+          ...prev,
+          current_load_mw: Math.round(newLoad * 10) / 10,
+          utilization_pct: Math.round(newUtil * 100) / 100,
+        }
       })
-      
-      setActions(prev => [{
-        timestamp: new Date().toISOString(),
-        action_type: option.action_type,
-        target: option.target,
-        zone: activeZone
-      }, ...prev])
-      
-      setRecommendations(null)
-      setSelectedAlert(null)
-    } catch {}
+    }
+
+    // Show implementing banner for 30 seconds
+    setPendingAction(option)
+    setTimeout(() => setPendingAction(null), 30000)
+
+    logOperatorDecision({
+      event_id: eventId,
+      ba_zone: activeZone,
+      action_taken: option.action_type,
+      notes: `Approved ${option.target} for ${option.reduction_mw}MW reduction`
+    }).catch(() => {})
   }
 
   // Initial fetch and polling
@@ -104,6 +120,7 @@ export default function OperatorDashboard() {
     setAlerts([])
     setRecommendations(null)
     setSelectedAlert(null)
+    setPendingAction(null)
   }, [activeZone])
 
   return (
@@ -143,7 +160,7 @@ export default function OperatorDashboard() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Left Column */}
           <div className="space-y-6">
-            <TelemetryPanel data={telemetry} />
+            <TelemetryPanel data={telemetry} pendingAction={pendingAction} />
             <ForecastChart data={forecast} />
           </div>
 

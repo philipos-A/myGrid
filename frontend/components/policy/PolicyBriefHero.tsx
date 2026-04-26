@@ -19,7 +19,7 @@ interface PolicyBrief {
 }
 
 interface PolicyBriefHeroProps {
-  brief: PolicyBrief | null
+  brief: PolicyBrief | null | undefined
 }
 
 export function PolicyBriefHero({ brief }: PolicyBriefHeroProps) {
@@ -43,10 +43,24 @@ export function PolicyBriefHero({ brief }: PolicyBriefHeroProps) {
     }
   }
 
-  if (!brief) {
+  if (brief === undefined) {
     return (
       <div className="bg-zinc-200/80 border border-emerald-800/30 p-8 text-center">
-        <p className="text-emerald-800/50 font-mono">Loading policy brief...</p>
+        <div className="flex items-center justify-center gap-2">
+          <div className="w-3 h-3 border-2 border-emerald-700 border-t-transparent rounded-full animate-spin" />
+          <p className="text-emerald-800/50 font-mono text-sm">Loading policy brief...</p>
+        </div>
+      </div>
+    )
+  }
+
+  if (brief === null) {
+    return (
+      <div className="bg-zinc-200/80 border border-emerald-800/30 p-8 text-center">
+        <p className="font-mono text-xs uppercase tracking-wider text-emerald-800/40 mb-2">No Active Events</p>
+        <p className="text-emerald-800/50 font-mono text-sm">
+          Policy briefs are generated when grid stress events are detected. Monitoring all zones...
+        </p>
       </div>
     )
   }

@@ -39,18 +39,21 @@ Return ONLY valid JSON matching this exact schema — no prose, no markdown, no 
 
 async def run(ba_zone: str, trigger: str = "scheduled") -> dict | None:
     try:
-        supabase = get_supabase()
-
-        # Pull last 72 hours of forecasts from Supabase for trend context
-        history_resp = (
-            supabase.table("forecasts")
-            .select("*")
-            .eq("ba_zone", ba_zone)
-            .order("created_at", desc=True)
-            .limit(72)
-            .execute()
-        )
-        recent_forecasts = history_resp.data or []
+        # Pull last 72 hours of forecasts from Supabase for trend context (best-effort)
+        recent_forecasts = []
+        try:
+            supabase = get_supabase()
+            history_resp = (
+                supabase.table("forecasts")
+                .select("*")
+                .eq("ba_zone", ba_zone)
+                .order("created_at", desc=True)
+                .limit(72)
+                .execute()
+            )
+            recent_forecasts = history_resp.data or []
+        except Exception as db_err:
+            print(f"demand_forecast Supabase history read error for {ba_zone}: {db_err}", flush=True)
 
         # Pull latest telemetry from Redis
         latest_raw = await redis_get(f"grid:{ba_zone}:latest")
@@ -112,8 +115,11 @@ async def run(ba_zone: str, trigger: str = "scheduled") -> dict | None:
         forecast = Forecast(**forecast_data)
         forecast_dict = forecast.model_dump()
 
-        # Persist to Supabase
-        supabase.table("forecasts").insert(forecast_dict).execute()
+        # Persist to Supabase (best-effort — don't let DB errors kill the Redis write)
+        try:
+            supabase.table("forecasts").insert(forecast_dict).execute()
+        except Exception as db_err:
+            print(f"demand_forecast Supabase write error for {ba_zone}: {db_err}", flush=True)
 
         # Persist to Redis
         await redis_set(f"grid:{ba_zone}:forecast", json.dumps(forecast_dict), ex=3600)
@@ -121,5 +127,5 @@ async def run(ba_zone: str, trigger: str = "scheduled") -> dict | None:
         return forecast_dict
 
     except Exception as e:
-        print(f"demand_forecast error for {ba_zone}: {e}")
+        print(f"demand_forecast error for {ba_zone}: {e}", flush=True)
         return None

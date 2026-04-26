@@ -50,3 +50,18 @@ export async function logPolicyIntent(payload: {
     body: JSON.stringify(payload)
   })
 }
+
+export async function generateBill(payload: {
+  event_id?: string
+  ba_zone: string
+  policy_option: object
+  policy_brief: object
+}) {
+  const res = await fetch(`${BASE}/actions/generate-bill`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  })
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  return res.json() as Promise<{ bill_text: string; ba_zone: string; event_id: string }>
+}
