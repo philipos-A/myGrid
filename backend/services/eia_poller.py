@@ -40,20 +40,26 @@ EIA_BA_MAP = {
     "CISO_PGAE": "CISO",
 }
 
-# Hardcoded capacity values from simulation_engine.py — realistic for each zone
+# Capacity values sized to match what each API actually reports.
+# DOMI/APS: EIA respondent codes DOM and AZPS each cover a single utility BA,
+#   so zone-level capacity is the right denominator.
+# ERCOT/CAISO: the ERCOT public API and CAISO OASIS return total-interconnection
+#   demand (~40-80 GW and ~25-50 GW respectively), so capacity must be at the
+#   same scale — otherwise utilization_pct overflows 100 %.
 CAPACITY_MW = {
     "DOMI": 22000,
     "APS": 9500,
-    "ERCOT_NORTH": 26000,
-    "CISO_PGAE": 20000,
+    "ERCOT_NORTH": 85000,   # full ERCOT BA reliable capacity
+    "CISO_PGAE": 65000,     # full CAISO BA resource mix
 }
 
-# Baseline DC contribution from simulation_engine.py
+# DC baseline scaled to maintain ~10-12 % contribution at typical spring demand.
+# Full-BA DC load is higher than the simulation's North-Zone fiction.
 DC_BASE_MW = {
-    "DOMI": 4200,
-    "APS": 1800,
-    "ERCOT_NORTH": 2200,
-    "CISO_PGAE": 2000,
+    "DOMI": 4200,   # NoVA data-center corridor
+    "APS": 1800,    # Phoenix / Goodyear campuses
+    "ERCOT_NORTH": 6000,   # DFW + Austin hyperscaler hubs
+    "CISO_PGAE": 4000,     # Silicon Valley + Sacramento corridor
 }
 
 # Stress scenarios preserved from simulation_engine.py for demo pipeline activation
