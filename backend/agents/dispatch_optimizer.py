@@ -94,9 +94,12 @@ async def run(event: dict) -> dict | None:
         recommendation = Recommendation(**rec_data)
         rec_dict = recommendation.model_dump()
 
-        # Persist to Supabase
-        supabase = get_supabase()
-        supabase.table("recommendations").insert(rec_dict).execute()
+        # Persist to Supabase (non-fatal)
+        try:
+            supabase = get_supabase()
+            supabase.table("recommendations").insert(rec_dict).execute()
+        except Exception as db_err:
+            print(f"dispatch_optimizer Supabase write error for {ba_zone}: {db_err}", flush=True)
 
         # Persist to Redis
         await redis_set(f"grid:{ba_zone}:recommendations", json.dumps(rec_dict), ex=3600)
@@ -104,5 +107,5 @@ async def run(event: dict) -> dict | None:
         return rec_dict
 
     except Exception as e:
-        print(f"dispatch_optimizer error for {ba_zone}: {e}")
+        print(f"dispatch_optimizer error for {ba_zone}: {e}", flush=True)
         return None

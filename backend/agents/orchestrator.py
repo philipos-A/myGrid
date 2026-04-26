@@ -14,8 +14,15 @@ def set_broadcast(fn):
 
 
 async def process_reading(reading: dict) -> dict:
+    zone = reading.get("ba_zone", "?")
+    util = reading.get("utilization_pct", 0)
     try:
         event = await grid_monitor.run(reading)
+
+        if event is not None:
+            print(f"[ORCH] grid_monitor.run() zone={zone} util={util} → EVENT id={event.get('event_id','?')}", flush=True)
+        elif util >= 85:
+            print(f"[ORCH] grid_monitor.run() zone={zone} util={util} → None (error — expected event at this utilization)", flush=True)
 
         if event is None:
             return {}
@@ -29,14 +36,20 @@ async def process_reading(reading: dict) -> dict:
 
         # Treat exceptions from gather as None results
         if isinstance(rec, BaseException):
-            print(f"dispatch_optimizer gather error: {rec}")
+            print(f"[ORCH] dispatch_optimizer gather error: {rec}", flush=True)
             rec = None
         if isinstance(ctx, BaseException):
-            print(f"regional_context gather error: {ctx}")
+            print(f"[ORCH] regional_context gather error: {ctx}", flush=True)
             ctx = None
+
+        # TEMP DEBUG
+        print(f"[ORCH] after gather zone={zone}: rec={'OK' if rec else 'None'} ctx={'OK' if ctx else 'None'}", flush=True)
 
         # Policy translator runs after regional_context completes
         brief = await policy_translator.run(ctx or {}, event)
+
+        # TEMP DEBUG
+        print(f"[ORCH] policy_translator zone={zone}: brief={'OK' if brief else 'None'}", flush=True)
 
         result = {
             "event": event,
@@ -51,12 +64,12 @@ async def process_reading(reading: dict) -> dict:
             if asyncio.iscoroutine(broadcast_result):
                 await broadcast_result
         except Exception as e:
-            print(f"broadcast error: {e}")
+            print(f"broadcast error: {e}", flush=True)
 
         return result
 
     except Exception as e:
-        print(f"orchestrator.process_reading error: {e}")
+        print(f"[ORCH] process_reading EXCEPTION zone={zone} util={util}: {e}", flush=True)
         return {}
 
 

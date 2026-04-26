@@ -91,11 +91,18 @@ async def run_simulation(callback: Callable, interval_seconds: int = 8):
     scenario_index = 0
     tick = 0
 
+    print(f"[SIM] run_simulation started interval={interval_seconds}s zones={ZONES}", flush=True)
+
     while True:
         for zone in ZONES:
             stressed = (tick % 12 == 0) and (STRESS_SCENARIOS[scenario_index % len(STRESS_SCENARIOS)]["zone"] == zone)
             scenario = STRESS_SCENARIOS[scenario_index % len(STRESS_SCENARIOS)] if stressed else None
             reading = generate_reading(zone, stressed=stressed, scenario=scenario)
+
+            # TEMP DEBUG
+            if stressed:
+                print(f"[SIM] tick={tick} STRESSED: zone={zone} utilization_pct={reading['utilization_pct']} severity={reading['severity']} event_type={reading['event_type']}", flush=True)
+
             await callback(reading)
 
         if tick % 12 == 0 and tick > 0:

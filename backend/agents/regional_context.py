@@ -64,7 +64,7 @@ async def run(event: dict) -> dict | None:
         client = get_async_client()
         response = await client.messages.create(
             model="claude-sonnet-4-6",
-            max_tokens=1000,
+            max_tokens=4000,
             system=[
                 {
                     "type": "text",
@@ -95,10 +95,21 @@ async def run(event: dict) -> dict | None:
         if match:
             text = match.group(0)
 
-        context_output = json.loads(text)
+        try:
+            context_output = json.loads(text)
+        except json.JSONDecodeError:
+            cleaned = text.replace('\n', ' ').replace('\r', ' ')
+            try:
+                context_output = json.loads(cleaned)
+            except json.JSONDecodeError as je:
+                print(f"[ORCH] regional_context parse fail len={len(cleaned)} pos={je.pos} tail={cleaned[max(0,je.pos-80):je.pos+20]!r}", flush=True)
+                raise
 
-        # Persist to Supabase
-        supabase.table("regional_context_outputs").insert(context_output).execute()
+        # Persist to Supabase (non-fatal)
+        try:
+            supabase.table("regional_context_outputs").insert(context_output).execute()
+        except Exception as db_err:
+            print(f"regional_context Supabase write error for {ba_zone}: {db_err}", flush=True)
 
         # Persist to Redis
         await redis_set(f"grid:{ba_zone}:context_output", json.dumps(context_output), ex=3600)
@@ -106,5 +117,5 @@ async def run(event: dict) -> dict | None:
         return context_output
 
     except Exception as e:
-        print(f"regional_context error for {ba_zone}: {e}")
+        print(f"regional_context error for {ba_zone}: {e}", flush=True)
         return None

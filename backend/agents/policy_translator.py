@@ -73,13 +73,19 @@ async def run(context_output: dict, event: dict) -> dict | None:
         if match:
             text = match.group(0)
 
-        brief_data = json.loads(text)
+        try:
+            brief_data = json.loads(text)
+        except json.JSONDecodeError:
+            brief_data = json.loads(text.replace('\n', ' ').replace('\r', ' '))
         brief = PolicyBrief(**brief_data)
         brief_dict = brief.model_dump()
 
-        # Persist to Supabase
-        supabase = get_supabase()
-        supabase.table("policy_briefs").insert(brief_dict).execute()
+        # Persist to Supabase (non-fatal)
+        try:
+            supabase = get_supabase()
+            supabase.table("policy_briefs").insert(brief_dict).execute()
+        except Exception as db_err:
+            print(f"policy_translator Supabase write error for {ba_zone}: {db_err}", flush=True)
 
         # Persist to Redis
         await redis_set(f"grid:{ba_zone}:policy_brief", json.dumps(brief_dict), ex=3600)
@@ -87,5 +93,5 @@ async def run(context_output: dict, event: dict) -> dict | None:
         return brief_dict
 
     except Exception as e:
-        print(f"policy_translator error for {ba_zone}: {e}")
+        print(f"policy_translator error for {ba_zone}: {e}", flush=True)
         return None

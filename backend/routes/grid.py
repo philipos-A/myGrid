@@ -18,7 +18,10 @@ async def _redis_or_supabase(redis_key: str, table: str, zone: str):
     raw = await redis_get(redis_key)
     if raw:
         try:
-            return json.loads(raw)
+            parsed = json.loads(raw)
+            if isinstance(parsed, list):
+                return json.loads(parsed[0])
+            return parsed
         except Exception:
             pass
 
@@ -52,7 +55,11 @@ async def get_alerts(ba_zone: str):
     alerts = []
     for item in raw_list:
         try:
-            alerts.append(json.loads(item))
+            parsed = json.loads(item)
+            if isinstance(parsed, list):
+                alerts.append(json.loads(parsed[0]))
+            else:
+                alerts.append(parsed)
         except Exception:
             alerts.append(item)
 

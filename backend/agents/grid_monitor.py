@@ -75,9 +75,14 @@ async def run(reading: dict) -> dict | None:
         event = GridEvent(**event_data)
         event_dict = event.model_dump()
 
-        # Persist to Supabase
-        supabase = get_supabase()
-        supabase.table("grid_events").insert(event_dict).execute()
+        # Persist to Supabase — map event_id → id to match table PK column name
+        try:
+            supabase = get_supabase()
+            insert_data = {**event_dict, "id": event_dict["event_id"]}
+            del insert_data["event_id"]
+            supabase.table("grid_events").insert(insert_data).execute()
+        except Exception as db_err:
+            print(f"grid_monitor Supabase write error for {ba_zone}: {db_err}", flush=True)
 
         # Persist to Redis
         await redis_set(f"grid:{ba_zone}:latest_event", json.dumps(event_dict), ex=3600)
@@ -93,5 +98,5 @@ async def run(reading: dict) -> dict | None:
         return event_dict
 
     except Exception as e:
-        print(f"grid_monitor error for {ba_zone}: {e}")
+        print(f"grid_monitor error for {ba_zone}: {e}", flush=True)
         return None
