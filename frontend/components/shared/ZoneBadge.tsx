@@ -13,6 +13,8 @@ export function ZoneBadge({ zone, active = false, onClick }: ZoneBadgeProps) {
   
   return (
     <button
+      type="button"
+      aria-pressed={active}
       onClick={onClick}
       className={`
         flex items-center gap-2 px-3 py-1.5 font-mono text-xs uppercase tracking-wider

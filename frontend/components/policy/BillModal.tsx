@@ -40,6 +40,9 @@ export function BillModal({ billText, baZone, onClose }: BillModalProps) {
 
       {/* Panel */}
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Draft legislation for ${state}`}
         className="relative z-10 flex flex-col w-full max-w-3xl max-h-[90vh] bg-white shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
@@ -67,6 +70,7 @@ export function BillModal({ billText, baZone, onClose }: BillModalProps) {
               Download .txt
             </button>
             <button
+              type="button"
               onClick={onClose}
               className="ml-2 text-zinc-400 hover:text-zinc-700 transition-colors text-xl leading-none"
               aria-label="Close"

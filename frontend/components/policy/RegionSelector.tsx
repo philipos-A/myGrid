@@ -17,6 +17,8 @@ export function RegionSelector({ activeZone, onZoneChange }: RegionSelectorProps
         return (
           <button
             key={region.ba_zone}
+            type="button"
+            aria-pressed={isActive}
             onClick={() => onZoneChange(region.ba_zone)}
             className={`
               flex items-center gap-2 px-4 py-2 font-sans text-sm

@@ -59,6 +59,8 @@ export function AlertFeed({ alerts, onAlertClick, selectedAlert }: AlertFeedProp
             return (
               <button
                 key={index}
+                type="button"
+                aria-pressed={isSelected}
                 onClick={() => onAlertClick(alert)}
                 className={cn(
                   "w-full text-left bg-zinc-100 p-4 transition-all duration-200",
