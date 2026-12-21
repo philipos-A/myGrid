@@ -118,6 +118,7 @@ export function PolicyOptions({
             </div>
 
             <button
+              type="button"
               onClick={buttonAction}
               disabled={buttonDisabled}
               className={`w-full font-mono text-xs uppercase tracking-wider py-2 transition-colors ${buttonClass}`}

@@ -30,6 +30,7 @@ export function RegionSelector({ activeZone, onZoneChange }: RegionSelectorProps
             `}
           >
             <div 
+              aria-hidden="true"
               className="w-2 h-2 rounded-full" 
               style={{ backgroundColor: color }}
             />

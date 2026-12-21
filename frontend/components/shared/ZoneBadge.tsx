@@ -26,6 +26,7 @@ export function ZoneBadge({ zone, active = false, onClick }: ZoneBadgeProps) {
       `}
     >
       <div 
+        aria-hidden="true"
         className="w-2 h-2 rounded-full" 
         style={{ backgroundColor: color }}
       />

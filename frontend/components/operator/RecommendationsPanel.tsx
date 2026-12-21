@@ -107,6 +107,8 @@ export function RecommendationsPanel({ data, onApprove }: RecommendationsPanelPr
                 </div>
                 
                 <button
+                  type="button"
+                  aria-label={`Approve ${option.action_type.replace('_', ' ')}: ${option.target}`}
                   onClick={() => onApprove(option, data.event_id)}
                   className="w-full font-mono text-xs uppercase tracking-wider py-2 bg-emerald-800 text-zinc-100 hover:bg-emerald-700 transition-colors"
                 >
