@@ -127,7 +127,7 @@ export default function OperatorDashboard() {
     <div className="min-h-screen bg-zinc-300 grid-backdrop">
       {/* Top Bar */}
       <header className="border-b border-emerald-800/30 bg-zinc-200/80 backdrop-blur-sm sticky top-0 z-10">
-        <div className="max-w-[1800px] mx-auto px-6 py-4 flex items-center justify-between">
+        <div className="max-w-[1800px] mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-y-3 gap-x-6">
           <div className="flex items-center gap-6">
             <Link href="/" className="font-mono text-lg font-bold tracking-tight text-emerald-900">
               myGrid
@@ -137,8 +137,8 @@ export default function OperatorDashboard() {
             </span>
           </div>
 
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="flex flex-wrap items-center gap-2">
               {regions.map((region) => (
                 <ZoneBadge
                   key={region.ba_zone}
